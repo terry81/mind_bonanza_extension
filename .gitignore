@@ -1,0 +1,23 @@
+# OS Files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Extension stores
+*.crx
+*.pem
+*.zip
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mind Bonanza - Take a Breath</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      padding: 20px;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 48px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .subtitle {
+      font-size: 20px;
+      margin-bottom: 40px;
+      opacity: 0.95;
+      line-height: 1.6;
+    }
+
+    .timer-display {
+      font-size: 96px;
+      font-weight: 300;
+      margin: 40px 0;
+      font-family: 'Courier New', monospace;
+      letter-spacing: 8px;
+      text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      color: white;
+      padding: 15px 30px;
+      font-size: 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      backdrop-filter: blur(10px);
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button.primary {
+      background: rgba(255, 255, 255, 0.9);
+      color: #667eea;
+      border-color: white;
+    }
+
+    button.primary:hover {
+      background: white;
+    }
+
+    .time-presets {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .time-preset {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+
+    .time-preset:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .time-preset.active {
+      background: rgba(255, 255, 255, 0.4);
+      border-color: white;
+      font-weight: 600;
+    }
+
+    .breathing-circle {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 40px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 4s ease-in-out infinite;
+      backdrop-filter: blur(10px);
+      border: 3px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .breathing-circle.active {
+      animation: breathe 8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+
+    .breathing-text {
+      font-size: 24px;
+      font-weight: 500;
+    }
+
+    .quote {
+      font-style: italic;
+      font-size: 18px;
+      opacity: 0.9;
+      margin-top: 30px;
+      line-height: 1.6;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 30px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      width: 0%;
+      transition: width 1s linear;
+      border-radius: 10px;
+    }
+
+    .blocked-site {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 15px 25px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      font-size: 16px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .custom-time-input {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .custom-time-input input {
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      color: white;
+      padding: 10px 15px;
+      font-size: 16px;
+      border-radius: 25px;
+      width: 80px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .custom-time-input input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .custom-time-input label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .footer {
+      margin-top: 40px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .footer a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .footer a:hover {
+      color: white;
+    }
+
+    .mindfulness-link {
+      color: #FFD700;
+      font-weight: bold;
+      text-decoration: none;
+      background: linear-gradient(90deg, #FFD700, #FFA500, #FFD700);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shine 3s linear infinite;
+      padding: 8px 16px;
+      border: 2px solid #FFD700;
+      border-radius: 25px;
+      display: inline-block;
+      margin-top: 5px;
+      transition: all 0.3s ease;
+      text-shadow: none;
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+    }
+
+    .mindfulness-link:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+      border-color: #FFA500;
+    }
+
+    @keyframes shine {
+      to {
+        background-position: 200% center;
+      }
+    }
+
+    /* Completion Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px 50px;
+      border-radius: 20px;
+      text-align: center;
+      transform: scale(0.8);
+      transition: transform 0.3s ease;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      max-width: 400px;
+    }
+
+    .modal-overlay.visible .modal-content {
+      transform: scale(1);
+    }
+
+    .modal-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .modal-message {
+      font-size: 16px;
+      opacity: 0.9;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+
+    .modal-btn {
+      background: rgba(255, 255, 255, 0.9);
+      color: #667eea;
+      border: none;
+      padding: 15px 40px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .modal-btn:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Keyboard hints */
+    .keyboard-hints {
+      margin-top: 20px;
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    .keyboard-hints kbd {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-family: monospace;
+      margin: 0 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Take a Mindful Break</h1>
+    <div class="subtitle">
+      You tried to access a distracting site. Let's use this moment to reset and refocus.
+    </div>
+
+    <div class="blocked-site" id="blockedSiteInfo">
+      <!-- Blocked site URL will be shown here -->
+    </div>
+
+    <div class="breathing-circle" id="breathingCircle">
+      <span class="breathing-text" id="breathingText">Breathe</span>
+    </div>
+
+    <div class="timer-display" id="timerDisplay">07:00</div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="custom-time-input">
+      <label>Set minutes:</label>
+      <input type="number" id="customMinutes" min="1" max="60" placeholder="7">
+      <button id="customTimeBtn">Set</button>
+    </div>
+
+    <div class="time-presets">
+      <div class="time-preset" data-minutes="3">3 min</div>
+      <div class="time-preset" data-minutes="5">5 min</div>
+      <div class="time-preset active" data-minutes="7">7 min</div>
+      <div class="time-preset" data-minutes="10">10 min</div>
+      <div class="time-preset" data-minutes="15">15 min</div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="startBtn">Start Meditation</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+
+    <div class="quote" id="quote">
+      "The present moment is filled with joy and happiness. If you are attentive, you will see it." — Thich Nhat Hanh
+    </div>
+
+    <div class="footer">
+      <p>Visit our mindfulness site: <a href="https://mindbonanza.com" target="_blank" class="mindfulness-link">✨ Mind Bonanza ✨</a></p>
+      <div class="keyboard-hints">
+        <kbd>Space</kbd> Start/Pause · <kbd>R</kbd> Reset
+      </div>
+    </div>
+  </div>
+
+  <!-- Completion Modal -->
+  <div class="modal-overlay" id="completionModal">
+    <div class="modal-content">
+      <div class="modal-icon">🧘‍♀️</div>
+      <div class="modal-title">Meditation Complete!</div>
+      <div class="modal-message">
+        Well done on taking this mindful moment.<br>
+        You're building a healthier relationship with technology.
+      </div>
+      <button class="modal-btn" id="continueBtn">Continue</button>
+    </div>
+  </div>
+
+  <script src="meditate.js"></script>
+</body>
+</html>
+
